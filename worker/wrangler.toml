@@ -1,0 +1,8 @@
+name = "gameshelf-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+# Configure secrets with: wrangler secret put SUPABASE_URL, SUPABASE_ANON_KEY,
+# R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET.
+# PUBLIC_R2_BASE_URL is a non-secret Worker variable if you configure a public
+# download domain. Do not expose the R2 bucket's management credentials.
