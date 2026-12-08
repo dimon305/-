@@ -7,9 +7,8 @@ function hex(buf){return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart
 async function hmac(key,data){return crypto.subtle.sign("HMAC",key,new TextEncoder().encode(data))}
 async function signingKey(secret,date,region="auto",service="s3"){let k=await crypto.subtle.importKey("raw",new TextEncoder().encode("AWS4"+secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);for(const part of [date,region,service,"aws4_request"])k=await crypto.subtle.importKey("raw",await hmac(k,part),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return k}
 async function presign(env,key,contentType){
- const now=new Date(),stamp=now.toISOString().replace(/[:-]|.d{3}/g,""),date=stamp.slice(0,8),host=env.R2_ACCOUNT_ID+".r2.cloudflarestorage.com",path="/"+enc(env.R2_BUCKET)+"/"+key.split("/").map(enc).join("/");
+ const now=new Date(),stamp=now.toISOString().slice(0,19).replace(/[-:]/g,"")+"Z",date=stamp.slice(0,8),host=env.R2_ACCOUNT_ID+".r2.cloudflarestorage.com",path="/"+enc(env.R2_BUCKET)+"/"+key.split("/").map(enc).join("/");
  const scope=date+"/auto/s3/aws4_request",params={"X-Amz-Algorithm":"AWS4-HMAC-SHA256","X-Amz-Credential":env.R2_ACCESS_KEY_ID+"/"+scope,"X-Amz-Date":stamp,"X-Amz-Expires":"900","X-Amz-SignedHeaders":"host"};
- if(contentType)params["Content-Type"]=contentType;
  const query=Object.keys(params).sort().map(k=>enc(k)+"="+enc(params[k])).join("&");
  const canonical="PUT\n"+path+"\n"+query+"\nhost:"+host+"\n\nhost\nUNSIGNED-PAYLOAD";
  const hash=hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(canonical)));
