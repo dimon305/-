@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070b18">
+  <meta name="description" content="NEON CLICKER — неоновая игра-кликер с частицами, улучшениями и сохранением прогресса">
+  <title>NEON CLICKER — собери кванты</title>
+  <link rel="stylesheet" href="./clicker.css">
+</head>
+<body>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="aurora aurora-one" aria-hidden="true"></div>
+  <div class="aurora aurora-two" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./clicker.html" aria-label="NEON CLICKER">
+      <span class="brand-mark">N</span>
+      <span class="brand-copy">NEON<small>CLICKER</small></span>
+    </a>
+    <div class="header-actions">
+      <span id="fpsBadge" class="fps-badge">60 FPS</span>
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="Выключить звук" title="Звук">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Открыть настройки" title="Настройки">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.1-.7a7 7 0 0 0-.7-1.6l1-2-1.4-1.4-2 1a7 7 0 0 0-1.6-.7L13.2 3h-2.4l-.7 2.1a7 7 0 0 0-1.6.7l-2-1L5.1 6.2l1 2a7 7 0 0 0-.7 1.6L3.3 11v2.4l2.1.7a7 7 0 0 0 .7 1.6l-1 2 1.4 1.4 2-1a7 7 0 0 0 1.6.7l.7 2.1h2.4l.7-2.1a7 7 0 0 0 1.6-.7l2 1 1.4-1.4-1-2a7 7 0 0 0 .7-1.6l2.1-.7V11z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="game-shell">
+    <section class="hero-panel glass">
+      <div class="eyebrow"><span class="status-dot"></span> СИСТЕМА ОНЛАЙН <span id="saveStatus">СОХРАНЕНО</span></div>
+      <div class="balance-label">ТВОЙ БАЛАНС</div>
+      <div id="score" class="score">0</div>
+      <div class="balance-bottom">
+        <span id="income" class="income">+0 / сек</span>
+        <span id="levelLabel" class="level-label">УРОВЕНЬ 1</span>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="levelProgress" class="progress-fill"></div></div>
+      <div class="progress-caption"><span id="levelCurrent">0</span><span id="levelNext">250</span></div>
+    </section>
+
+    <section class="click-zone" aria-label="Игровое поле">
+      <div id="comboBadge" class="combo-badge">x1.00</div>
+      <button id="clickButton" class="click-button" type="button" aria-label="Собрать кванты">
+        <span class="click-ring ring-one"></span>
+        <span class="click-ring ring-two"></span>
+        <span class="click-core"><span class="click-symbol">✦</span><span class="click-caption">КВАНТ</span></span>
+      </button>
+      <div class="click-hint"><span class="hint-line"></span> НАЖМИ, ЧТОБЫ СОБРАТЬ <span class="hint-line"></span></div>
+    </section>
+
+    <section class="stats-grid" aria-label="Статистика">
+      <article class="stat-card glass"><span>Сила клика</span><strong id="clickPower">+1</strong></article>
+      <article class="stat-card glass"><span>Комбо</span><strong id="comboValue">x1</strong></article>
+      <article class="stat-card glass"><span>Всего заработано</span><strong id="totalScore">0</strong></article>
+    </section>
+
+    <section class="panel glass">
+      <div class="section-heading">
+        <div><div class="eyebrow">ПРОКАЧКА</div><h2>Улучшения</h2></div>
+        <span id="upgradeCount" class="section-counter">0 / 6</span>
+      </div>
+      <div id="upgradeList" class="upgrade-list"></div>
+    </section>
+
+    <section class="panel glass">
+      <div class="section-heading">
+        <div><div class="eyebrow">ДОСТИЖЕНИЯ</div><h2>Путь к сингулярности</h2></div>
+        <span id="achievementCount" class="section-counter">0 / 7</span>
+      </div>
+      <div id="achievementList" class="achievement-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="./index.html">← Каталог GameShelf</a>
+    <span>NEON CLICKER · LOCAL SAVE</span>
+  </footer>
+
+  <dialog id="settingsDialog" class="settings-dialog glass">
+    <div class="dialog-head">
+      <div><div class="eyebrow">СИСТЕМА</div><h2>Настройки</h2></div>
+      <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Закрыть настройки">×</button>
+    </div>
+    <div class="settings-list">
+      <div class="setting-row"><span><b>Звук</b><small>Генерируемые эффекты</small></span><button id="soundToggle" class="toggle" type="button" role="switch" aria-checked="true"><span></span></button></div>
+      <div class="setting-row"><span><b>Вибрация</b><small>Тактильный отклик на телефоне</small></span><button id="hapticsToggle" class="toggle" type="button" role="switch" aria-checked="true"><span></span></button></div>
+      <div class="setting-row"><span><b>Меньше движения</b><small>Отключить анимации</small></span><button id="motionToggle" class="toggle" type="button" role="switch" aria-checked="false"><span></span></button></div>
+    </div>
+    <div class="dialog-actions">
+      <button id="exportBtn" class="secondary-btn" type="button">Экспорт сохранения</button>
+      <label class="secondary-btn file-label">Импорт сохранения<input id="importInput" type="file" accept="application/json,.json" hidden></label>
+      <button id="resetBtn" class="danger-btn" type="button">Сбросить прогресс</button>
+    </div>
+    <p id="importMessage" class="import-message" aria-live="polite"></p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><div class="noscript">Для запуска NEON CLICKER включите JavaScript.</div></noscript>
+  <script src="./clicker-engine.js"></script>
+  <script src="./clicker.js"></script>
+</body>
+</html>
